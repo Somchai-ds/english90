@@ -44,8 +44,8 @@ input{width:64px;font:inherit;padding:4px;border-radius:8px;border:1px solid var
 const U=[
 {t:'ทักทาย & แนะนำตัว',k:'เสียงท้ายคำ: name ต้องปิดริมฝีปากให้ได้เสียง /m/ อย่าตัดเสียงท้ายทิ้งแบบภาษาไทย',
 w:['hello|สวัสดี','name|ชื่อ','from|มาจาก','thank you|ขอบคุณ','sorry|ขอโทษ','nice to meet you|ยินดีที่ได้รู้จัก'],
-s:['Hi, my name is John.|สวัสดี ฉันชื่อจอห์น','I am from Thailand.|ฉันมาจากประเทศไทย','Nice to meet you.|ยินดีที่ได้รู้จัก','How are you today?|วันนี้เป็นอย่างไรบ้าง'],
-d:['Hi, how are you?|I’m fine, thank you. And you?','What’s your name?|My name is John.']},
+s:['Hi, I am Dear.|สวัสดี ฉันชื่อเดียร์','I am from Thailand.|ฉันมาจากประเทศไทย','Nice to meet you.|ยินดีที่ได้รู้จัก','How are you today?|วันนี้เป็นอย่างไรบ้าง'],
+d:['Hi, how are you?|I’m fine, thank you. And you?','What’s your name?|I am Dear.']},
 {t:'เวลา & วัน',k:'ลงท้าย -s: days ออกเสียง /z/ ส่วน works ออกเสียง /s/ อย่าลืมเสียงท้ายคำ',
 w:['time|เวลา','today|วันนี้','tomorrow|พรุ่งนี้','morning|ตอนเช้า','week|สัปดาห์','every day|ทุกวัน'],
 s:['What time is it?|กี่โมงแล้ว','It is five o’clock.|ตอนนี้ห้านาฬิกา','See you tomorrow.|เจอกันพรุ่งนี้','I work every day.|ฉันทำงานทุกวัน'],
@@ -107,7 +107,7 @@ u.onstart=()=>x.textContent='';u.onerror=e=>x.textContent='เล่นเสี
 x.textContent='กำลังเล่นเสียง…';
 if(S.speaking||S.pending){S.cancel();setTimeout(go,150)}else go();
 setTimeout(()=>{if(x.textContent==='กำลังเล่นเสียง…')x.textContent='ไม่มีเสียงออกมา ลองเปิดลิงก์ด้วย Chrome โดยตรง (ไม่ใช่ในแอป Claude) และเช็กระดับเสียงสื่อ'},1800)}
-const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/\bdeer\b/g,'dear').replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
 function al(t,h){const n=t.length,m=h.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
 for(let a=1;a<=n;a++)for(let b=1;b<=m;b++)D[a][b]=t[a-1]===h[b-1]?D[a-1][b-1]+1:Math.max(D[a-1][b],D[a][b-1]);
 const ok=Array(n).fill(0);let a=n,b=m;while(a&&b){if(t[a-1]===h[b-1]){ok[a-1]=1;a--;b--}else if(D[a-1][b]>=D[a][b-1])a--;else b--}return ok}
