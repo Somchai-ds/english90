@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>English 90 วัน พูดได้</title>
+<meta name="claude:search" content="เว็บแอปฝึกพูดภาษาอังกฤษสำหรับคนไทย แผน 90 วัน วันละ 15 นาที มี 12 บทเรียน ฟังเสียงเจ้าของภาษา พูดตามแล้วให้คะแนนด้วยไมโครโฟน บทสนทนา และควิซ คล้ายแอปเรียนภาษาแบบ Duolingo หรือ ELSA">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mu:#5b6579;--ac:#1d4ed8;--hi:#f5b700;--ok:#15803d;--bad:#c2410c;--bd:#dde3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172036;--tx:#eef2fb;--mu:#9aa6c0;--ac:#7aa2ff;--hi:#f5c542;--ok:#4ade80;--bad:#fb923c;--bd:#27324d}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172036;--tx:#eef2fb;--mu:#9aa6c0;--ac:#7aa2ff;--hi:#f5c542;--ok:#4ade80;--bad:#fb923c;--bd:#27324d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Prompt','Noto Sans Thai',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.mu{color:var(--mu);font-size:14px}
+.bar{height:8px;background:var(--bd);border-radius:4px;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--hi);border-radius:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.tab{flex:1;white-space:nowrap;padding:8px 10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-size:14px}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tip{border-left:4px solid var(--hi);background:var(--card);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.en{font-size:20px;font-weight:600}
+.bl{filter:blur(7px);cursor:pointer}
+.b{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.b button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:6px 12px;font-size:15px}
+.b .m{background:var(--hi);border-color:var(--hi);color:#14213d;font-weight:600}
+.o{font-size:14px}.g{color:var(--ok)}.r{color:var(--bad)}
+.rec{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px;animation:p 1s infinite}@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.rec{animation:none}}
+.b .w{padding:2px 8px;font-size:14px}.b .w.g{border-color:var(--ok);color:var(--ok)}.b .w.r{border-color:var(--bad);color:var(--bad)}
+.go{width:100%;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:17px;margin-top:6px}
+.op{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px}
+input{width:64px;font:inherit;padding:4px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="sx" class="mu" style="max-width:560px;margin:0 auto;padding:0 16px 16px"></div>
+<script>
+const U=[
+{t:'ทักทาย & แนะนำตัว',k:'เสียงท้ายคำ: name ต้องปิดริมฝีปากให้ได้เสียง /m/ อย่าตัดเสียงท้ายทิ้งแบบภาษาไทย',
+w:['hello|สวัสดี','name|ชื่อ','from|มาจาก','thank you|ขอบคุณ','sorry|ขอโทษ','nice to meet you|ยินดีที่ได้รู้จัก'],
+s:['Hi, my name is John.|สวัสดี ฉันชื่อจอห์น','I am from Thailand.|ฉันมาจากประเทศไทย','Nice to meet you.|ยินดีที่ได้รู้จัก','How are you today?|วันนี้เป็นอย่างไรบ้าง'],
+d:['Hi, how are you?|I’m fine, thank you. And you?','What’s your name?|My name is John.']},
+{t:'เวลา & วัน',k:'ลงท้าย -s: days ออกเสียง /z/ ส่วน works ออกเสียง /s/ อย่าลืมเสียงท้ายคำ',
+w:['time|เวลา','today|วันนี้','tomorrow|พรุ่งนี้','morning|ตอนเช้า','week|สัปดาห์','every day|ทุกวัน'],
+s:['What time is it?|กี่โมงแล้ว','It is five o’clock.|ตอนนี้ห้านาฬิกา','See you tomorrow.|เจอกันพรุ่งนี้','I work every day.|ฉันทำงานทุกวัน'],
+d:['What time is the meeting?|It’s at nine tomorrow morning.','Are you free today?|Yes, I’m free in the afternoon.']},
+{t:'สั่งอาหาร',k:'r กับ l: rice ปลายลิ้นม้วนไม่แตะเพดาน ส่วน lice ปลายลิ้นแตะเหงือกบน',
+w:['menu|เมนู','water|น้ำ','coffee|กาแฟ','spicy|เผ็ด','bill|ใบเสร็จ','delicious|อร่อย'],
+s:['Can I have a coffee, please?|ขอกาแฟหนึ่งแก้วครับ','Not too spicy, please.|ไม่เผ็ดมากนะครับ','Can I get the bill?|ขอเช็กบิลครับ','This is delicious.|อันนี้อร่อยมาก'],
+d:['What would you like to order?|I’d like fried rice, please.','Anything to drink?|Just water, thanks.']},
+{t:'ช้อปปิ้ง & ราคา',k:'sh ใน cash กับ shirt: ห่อปากเป่าลมยาวๆ ไม่ใช่ ch แบบ แคช',
+w:['price|ราคา','cheap|ถูก','expensive|แพง','discount|ส่วนลด','size|ขนาด','cash|เงินสด'],
+s:['How much is this?|อันนี้ราคาเท่าไร','Do you have a smaller size?|มีไซส์เล็กกว่านี้ไหม','Can I pay by card?|จ่ายด้วยบัตรได้ไหม','That’s too expensive.|แพงเกินไป'],
+d:['Can I help you?|Yes, how much is this shirt?','It’s twenty dollars.|Can I get a discount?']},
+{t:'เดินทาง',k:'เน้นพยางค์แรก: AIR-port, TICK-et, TAX-i เสียงหนักเบาสำคัญกว่าการออกเสียงทุกพยางค์ให้เท่ากัน',
+w:['airport|สนามบิน','ticket|ตั๋ว','station|สถานี','taxi|แท็กซี่','corner|หัวมุม','straight|ตรงไป'],
+s:['Where is the station?|สถานีอยู่ที่ไหน','Turn left at the corner.|เลี้ยวซ้ายที่หัวมุม','How long does it take?|ใช้เวลานานแค่ไหน','Please take me to the airport.|ไปส่งที่สนามบินหน่อย'],
+d:['Excuse me, where is the bus stop?|Go straight and turn right.','How far is it?|About ten minutes by car.']},
+{t:'ที่ทำงาน',k:'สระสั้น/ยาว: ship ≠ sheep, meeting ออกเสียง ee ยาวและชัด',
+w:['meeting|ประชุม','boss|หัวหน้า','deadline|เดดไลน์','project|โปรเจกต์','email|อีเมล','schedule|ตารางเวลา'],
+s:['I have a meeting at ten.|ฉันมีประชุมตอนสิบโมง','Can you send me the email?|ช่วยส่งอีเมลให้หน่อยได้ไหม','The deadline is on Friday.|เดดไลน์คือวันศุกร์','Let me check my schedule.|ขอเช็กตารางก่อน'],
+d:['Are you free this afternoon?|Sorry, I have a meeting at three.','When is the deadline?|It’s next Friday.']},
+{t:'สุขภาพ',k:'เสียงท้าย /k/ /t/ /d/: sick, doctor ต้องปิดเสียงท้ายให้ชัด ไม่ใช่ ซิก หรือ ด็อกเตอ',
+w:['headache|ปวดหัว','doctor|หมอ','medicine|ยา','fever|ไข้','appointment|นัดหมาย','better|ดีขึ้น'],
+s:['I have a headache.|ฉันปวดหัว','I need to see a doctor.|ฉันต้องไปหาหมอ','I feel much better now.|ตอนนี้รู้สึกดีขึ้นมาก','I’d like to make an appointment.|อยากนัดหมายครับ'],
+d:['What’s wrong?|I have a fever and a sore throat.','Take this medicine twice a day.|Thank you, doctor.']},
+{t:'โทรศัพท์ & นัดเพื่อน',k:'เชื่อมเสียง (linking): call you ออกเสียงต่อกันเป็น caw-lyou ไม่เว้นช่องระหว่างคำ',
+w:['call|โทร','message|ข้อความ','busy|ไม่ว่าง','later|ทีหลัง','weekend|สุดสัปดาห์','together|ด้วยกัน'],
+s:['I’ll call you back later.|เดี๋ยวโทรกลับนะ','What are you doing this weekend?|สุดสัปดาห์นี้ทำอะไร','Let’s meet at seven.|เจอกันตอนหนึ่งทุ่ม','Sorry, I’m busy right now.|ขอโทษ ตอนนี้ไม่ว่าง'],
+d:['Are you free this weekend?|Yes, let’s have dinner together.','Can I call you later?|Sure, no problem.']},
+{t:'เล่าประสบการณ์',k:'ลงท้าย -ed มี 3 เสียง: visited (id), enjoyed (d), worked (t)',
+w:['yesterday|เมื่อวาน','visit|ไปเยี่ยม','remember|จำได้','experience|ประสบการณ์','enjoy|สนุก','trip|ทริป'],
+s:['Yesterday I visited my friend.|เมื่อวานฉันไปเยี่ยมเพื่อน','I really enjoyed the trip.|ฉันสนุกกับทริปมาก','I have never been to London.|ฉันไม่เคยไปลอนดอน','It was a great experience.|เป็นประสบการณ์ที่ดีมาก'],
+d:['How was your weekend?|It was great. I went to the beach.','Did you enjoy it?|Yes, I had so much fun.']},
+{t:'แสดงความเห็น',k:'ทำนองเสียง: คำถาม Yes/No ขึ้นเสียงท้ายประโยค ส่วนคำถาม Wh ลงเสียงท้ายประโยค',
+w:['opinion|ความเห็น','agree|เห็นด้วย','maybe|บางที','important|สำคัญ','reason|เหตุผล','difference|ความแตกต่าง'],
+s:['In my opinion, it’s a good idea.|ในความเห็นของฉัน เป็นความคิดที่ดี','I totally agree with you.|ฉันเห็นด้วยกับคุณทั้งหมด','I see your point, but I disagree.|ฉันเข้าใจ แต่ไม่เห็นด้วย','The main reason is the price.|เหตุผลหลักคือราคา'],
+d:['What do you think about this plan?|I think it’s a good idea.','Do you agree?|Not completely. I have another idea.']},
+{t:'สัมภาษณ์งาน',k:'กลุ่มพยัญชนะ: strength อ่านช้าๆ s-t-r-ength แล้วค่อยเร่งความเร็ว อย่าแทรกสระระหว่างตัวอักษร',
+w:['skills|ทักษะ','strength|จุดแข็ง','goal|เป้าหมาย','team|ทีม','salary|เงินเดือน','challenge|ความท้าทาย'],
+s:['Tell me about yourself.|เล่าเกี่ยวกับตัวคุณหน่อย','My greatest strength is teamwork.|จุดแข็งของฉันคือการทำงานเป็นทีม','I’m looking for a new challenge.|ฉันกำลังมองหาความท้าทายใหม่','I can start next month.|ฉันเริ่มงานได้เดือนหน้า'],
+d:['Why do you want this job?|I want to grow and learn new skills.','Where do you see yourself in five years?|I see myself as a team leader.']},
+{t:'พูดคล่องแบบเจ้าของภาษา',k:'จังหวะประโยค: เน้นคำสำคัญให้หนักและยาว คำเชื่อมอย่าง and, to, of ออกเสียงเบาและเร็ว',
+w:['actually|จริงๆ แล้ว','however|อย่างไรก็ตาม','although|ถึงแม้ว่า','probably|น่าจะ','honestly|พูดตามตรง','anyway|ยังไงก็ตาม'],
+s:['Honestly, I think I’m improving.|พูดตามตรง ฉันคิดว่าฉันเก่งขึ้น','Actually, I’d like to try again.|จริงๆ แล้วอยากลองอีกครั้ง','Anyway, let’s get started.|ยังไงก็ตาม เริ่มกันเลย','I can speak English with confidence.|ฉันพูดอังกฤษได้อย่างมั่นใจ'],
+d:['How is your English now?|It’s much better than three months ago.','What’s your next goal?|I want to speak like a native.']}
+];
+const P=['เฟส 1 เอาตัวรอด','เฟส 2 ชีวิตประจำวัน','เฟส 3 สนทนาคล่อง'];
+const $=id=>document.getElementById(id);
+const ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const T0=new Date().setHours(0,0,0,0);
+let st=+ld('ep_start');if(!st){st=T0;sv('ep_start',st)}
+let day=Math.min(90,Math.max(1,Math.round((T0-st)/864e5)+1)),step=0,qi=0,qs=0,Q=null,L=[],done=[];
+try{done=JSON.parse(ld('ep_done')||'[]')}catch(e){}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function say(t,r){const S=window.speechSynthesis,x=$('sx');
+if(!S||!window.SpeechSynthesisUtterance){x.textContent='เบราว์เซอร์นี้ไม่มีเสียงอ่าน ลองเปิดลิงก์ด้วย Chrome หรือ Safari โดยตรง';return}
+const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r||.9;const V=S.getVoices(),v=V.find(v=>/^en[-_]US/i.test(v.lang))||V.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+u.onstart=()=>x.textContent='';u.onerror=e=>x.textContent='เล่นเสียงไม่ได้ ('+e.error+') เช็กระดับเสียงสื่อ และติดตั้งเสียงอังกฤษใน Text-to-speech ของมือถือ';S.speak(u)};
+x.textContent='กำลังเล่นเสียง…';
+if(S.speaking||S.pending){S.cancel();setTimeout(go,150)}else go();
+setTimeout(()=>{if(x.textContent==='กำลังเล่นเสียง…')x.textContent='ไม่มีเสียงออกมา ลองเปิดลิงก์ด้วย Chrome โดยตรง (ไม่ใช่ในแอป Claude) และเช็กระดับเสียงสื่อ'},1800)}
+const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function al(t,h){const n=t.length,m=h.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
+for(let a=1;a<=n;a++)for(let b=1;b<=m;b++)D[a][b]=t[a-1]===h[b-1]?D[a-1][b-1]+1:Math.max(D[a-1][b],D[a][b-1]);
+const ok=Array(n).fill(0);let a=n,b=m;while(a&&b){if(t[a-1]===h[b-1]){ok[a-1]=1;a--;b--}else if(D[a-1][b]>=D[a][b-1])a--;else b--}return ok}
+function fb(e,i,o){const t=nm(L[i]),x=e.results[0][0],h=nm(x.transcript),ok=al(t,h),n=ok.reduce((a,b)=>a+b,0),cf=x.confidence||0,ac=n/Math.max(t.length,h.length,1)*100,sc=Math.round(cf?ac*.8+cf*20:ac);
+o.innerHTML=`<b style="font-size:22px" class="${sc>=75?'g':'r'}">${sc}%</b> ${sc>=90?'ยอดเยี่ยม':sc>=75?'ดีมาก':sc>=50?'พอใช้ ลองอีกครั้ง':'ฟังซ้ำแล้วพูดช้าๆ'}<br>`+t.map((w,k)=>`<button class="w ${ok[k]?'g':'r'}" data-w="${w}" onclick="say(this.dataset.w,.6)">${ok[k]?'✓':'✗'} ${w}</button>`).join(' ')+`<br>ระบบได้ยินว่า: ${h.join(' ')||'—'}${cf?` · ระบบมั่นใจ ${Math.round(cf*100)}%`:''}<br>แตะคำเพื่อฟังออกเสียงช้าๆ`}
+let RC=null;const AU=[];
+async function rec(i){const o=$('p'+i),b=$('r'+i);if(RC){RC.stop();return}
+if(!navigator.mediaDevices||!window.MediaRecorder){o.textContent='เครื่องนี้ไม่รองรับการอัดเสียง';return}
+try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),c=[],m=new MediaRecorder(s);RC=m;
+m.ondataavailable=e=>c.push(e.data);
+m.onstop=()=>{s.getTracks().forEach(t=>t.stop());RC=null;b.textContent='⏺ อัดเสียง';AU[i]=new Audio(URL.createObjectURL(new Blob(c,{type:m.mimeType})));o.innerHTML=`ฟังเสียงของคุณ <button onclick="AU[${i}].currentTime=0;AU[${i}].play()">▶ เล่นอีกครั้ง</button>`;AU[i].play()};
+m.start();b.textContent='⏹ หยุดแล้วฟัง';o.innerHTML='<span class="rec"></span>กำลังอัด… พูดจบแล้วกดหยุด';setTimeout(()=>{if(RC===m)m.stop()},15000)}catch(e){RC=null;o.textContent='อัดเสียงไม่ได้ ('+(e.name||e)+')'}}
+function mic(i){const o=$('o'+i);if(!SR){o.innerHTML='เบราว์เซอร์นี้ไม่รองรับไมค์ ลองเปิดด้วย Chrome หรือ Safari';return}
+try{speechSynthesis.cancel()}catch(e){}
+const r=new SR();r.lang='en-US';r.maxAlternatives=3;r.interimResults=true;let got=0;const dot='<span class="rec"></span>';
+o.innerHTML=dot+'กำลังเปิดไมค์…';
+r.onaudiostart=()=>o.innerHTML=dot+'ไมค์เปิดแล้ว พูดได้เลย';
+r.onspeechstart=()=>o.innerHTML=dot+'ได้ยินเสียงคุณแล้ว…';
+r.onend=()=>{if(!got&&!/บล็อก|ไม่ได้/.test(o.textContent))o.textContent='ไม่ได้ยินเสียง ลองกดใหม่แล้วพูดให้ดังขึ้น'};
+r.onresult=e=>{got=1;if(!e.results[0].isFinal){o.innerHTML=dot+'ได้ยิน: '+e.results[0][0].transcript;return}return fb(e,i,o);const t=nm(L[i]);let best=0,miss=t;for(let a=0;a<e.results[0].length;a++){const h=nm(e.results[0][a].transcript),m=t.filter(w=>!h.includes(w)),p=Math.round((t.length-m.length)/t.length*100);if(p>=best){best=p;miss=m}}
+o.innerHTML=`<b class="${best>=80?'g':'r'}">${best}%</b> ${best>=80?'ยอดเยี่ยม':best>=50?'ใกล้แล้ว ลองอีกครั้ง':'ฟังซ้ำแล้วพูดช้าๆ'}${miss.length?` · ยังไม่ชัด: ${miss.join(', ')}`:''}<br><span class="mu">ระบบได้ยินว่า: ${e.results[0][0].transcript}</span>`};
+r.onerror=e=>{o.innerHTML=/allowed/.test(e.error)?`ไมค์ถูกบล็อกในหน้านี้ ให้ฟังเสียงแล้วพูดตามออกเสียงเอง จากนั้นประเมินตัวเอง <button onclick="$('o${i}').innerHTML='<b class=g>เยี่ยม ✅ พูดชัดแล้ว</b>'">พูดชัดแล้ว</button>`:e.error=='no-speech'?'ไม่ได้ยินเสียง พูดให้ดังขึ้นหรือเข้าใกล้ไมค์':'ใช้ไมค์ไม่ได้ ('+e.error+')'};r.start()}
+function nq(){const u=U[ui()],i=(qi*2+day)%6,[e,t]=u.w[i].split('|');
+const o=[t,...u.w.filter((_,j)=>j!=i).map(x=>x.split('|')[1]).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);Q={e,t,o,a:null};say(e)}
+function ans(j){if(Q.a!==null)return;Q.a=Q.o[j];if(Q.a===Q.t)qs++;R()}
+function fin(){if(!done.includes(day))done.push(day);sv('ep_done',JSON.stringify(done));R()}
+const ui=()=>Math.min(11,Math.floor((day-1)/7.5));
+function R(){const u=U[ui()],ro=(day-1)-Math.ceil(ui()*7.5),hard=ro>=3;L=[];let b='';
+const bt=(i,sl)=>`<button onclick="say(L[${i}])">🔊 ฟัง</button>${sl?`<button onclick="say(L[${i}],.6)">🐢 ช้า</button>`:''}<button class="m" onclick="mic(${i})">🎤 พูดตาม</button><button id="r${i}" onclick="rec(${i})">⏺ อัดเสียง</button><span class="o" id="p${i}" style="flex-basis:100%"></span><span class="o" id="o${i}" style="flex-basis:100%"></span>`;
+if(step==0)b=u.w.map((x,i)=>{const[e,t]=x.split('|');L.push(e);return`<div class="c"><div class="en">${e}</div><div class="mu">${t}</div><div class="b">${bt(i,1)}</div></div>`}).join('');
+if(step==1)b=(hard?'<p class="mu">ท้าทาย: ประโยคถูกซ่อนไว้ ฟังแล้วพูดตามก่อน แตะข้อความเพื่อเฉลย</p>':'')+u.s.map((x,i)=>{const[e,t]=x.split('|');L.push(e);return`<div class="c"><div class="en ${hard?'bl':''}" onclick="this.classList.remove('bl')">${e}</div><div class="mu">${t}</div><div class="b">${bt(i,1)}</div></div>`}).join('');
+if(step==2)b='<p class="mu">ฟังคู่สนทนา แล้วพูดตอบตามบทบาทของคุณ</p>'+u.d.map((x,i)=>{const[p,r]=x.split('|');L[2*i]=p;L[2*i+1]=r;return`<div class="c"><div class="mu">คู่สนทนา</div><div class="en">${p}</div><div class="b"><button onclick="say(L[${2*i}])">🔊 ฟัง</button></div><div class="mu" style="margin-top:10px">คุณตอบ</div><div class="en">${r}</div><div class="b">${bt(2*i+1,1)}</div></div>`}).join('');
+if(step==3){if(qi<4){if(!Q)nq();b=`<div class="c"><div class="mu">คำนี้แปลว่าอะไร</div><div class="en">${Q.e} <button class="tab" style="flex:none" onclick="say(Q.e)">🔊</button></div>${Q.o.map((x,j)=>`<button class="op" onclick="ans(${j})" ${Q.a!==null?'disabled':''} style="${Q.a!==null&&x===Q.t?'border-color:var(--ok)':Q.a===x?'border-color:var(--bad)':''}">${x}</button>`).join('')}${Q.a!==null?`<button class="go" onclick="qi++;Q=null;R()">ข้อต่อไป</button>`:''}</div>`}
+else b=`<div class="c"><div class="en">ได้ ${qs}/4 ข้อ</div><p>${done.includes(day)?'บันทึกวันนี้แล้ว เก่งมาก พรุ่งนี้เจอกัน':'ครบ 4 ขั้นแล้ว กดบันทึกวันนี้ได้เลย'}</p><button class="go" onclick="fin()">${done.includes(day)?'บันทึกแล้ว':'บันทึกวันนี้ว่าเรียนแล้ว'}</button><button class="go" style="background:var(--hi);color:#14213d" onclick="qi=0;qs=0;Q=null;R()">ทำควิซอีกรอบ</button></div>`}
+$('app').innerHTML=`<h1>English 90 วัน พูดได้</h1><div class="mu">วันที่ ${day} จาก 90 · ${P[Math.floor(ui()/4)]} · เรียนแล้ว ${done.length} วัน</div><div class="bar"><i style="width:${done.length/.9}%"></i></div>
+<h2 style="font-size:18px;margin:8px 0 0">บทที่ ${ui()+1}: ${u.t}</h2><div class="mu">รอบทบทวนที่ ${ro+1} · ใช้เวลาประมาณ 15 นาที</div>
+<div class="tabs">${['1 คำศัพท์','2 ประโยค','3 สนทนา','4 ควิซ'].map((x,i)=>`<button class="tab ${i==step?'on':''}" onclick="step=${i};R()">${x}</button>`).join('')}</div>
+<div class="tip"><b>เคล็ดลับสำเนียง</b> ${u.k}</div>${b}
+<p class="mu">ข้ามไปวันที่ <input id="dj" type="number" min="1" max="90" value="${day}"> <button class="tab" style="flex:none" onclick="day=Math.min(90,Math.max(1,+$('dj').value||1));step=0;qi=0;qs=0;Q=null;R()">ไป</button></p>`}
+R();
+</script>
+</body>
+</html>
