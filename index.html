@@ -107,10 +107,13 @@ u.onstart=()=>x.textContent='';u.onerror=e=>x.textContent='เล่นเสี
 x.textContent='กำลังเล่นเสียง…';
 if(S.speaking||S.pending){S.cancel();setTimeout(go,150)}else go();
 setTimeout(()=>{if(x.textContent==='กำลังเล่นเสียง…')x.textContent='ไม่มีเสียงออกมา ลองเปิดลิงก์ด้วย Chrome โดยตรง (ไม่ใช่ในแอป Claude) และเช็กระดับเสียงสื่อ'},1800)}
-const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/\bdeer\b/g,'dear').replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+const ON=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TY=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function nw(n){if(n<20)return ON[n];if(n<100)return TY[n/10|0]+(n%10?' '+ON[n%10]:'');if(n<1000)return ON[n/100|0]+' hundred'+(n%100?' '+nw(n%100):'');if(n<1e6)return nw(n/1000|0)+' thousand'+(n%1000?' '+nw(n%1000):'');return String(n)}
+const HP={too:'to',two:'to',for:'four',ate:'eight',won:'one',deer:'dear',write:'right',here:'hear',there:'their',by:'buy',bye:'buy',weak:'week',meat:'meet',knew:'new',our:'hour',son:'sun',see:'sea',no:'know',wait:'weight'},kk=w=>HP[w]||w;
+const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/(\d{1,2}):00/g," $1 o'clock ").replace(/\$\s?(\d[\d,]*)/g," $1 dollars ").replace(/(\d[\d,]*)\s?%/g," $1 percent ").replace(/\d[\d,]*/g,m=>" "+nw(+m.replace(/,/g,''))+" ").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
 function al(t,h){const n=t.length,m=h.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
-for(let a=1;a<=n;a++)for(let b=1;b<=m;b++)D[a][b]=t[a-1]===h[b-1]?D[a-1][b-1]+1:Math.max(D[a-1][b],D[a][b-1]);
-const ok=Array(n).fill(0);let a=n,b=m;while(a&&b){if(t[a-1]===h[b-1]){ok[a-1]=1;a--;b--}else if(D[a-1][b]>=D[a][b-1])a--;else b--}return ok}
+for(let a=1;a<=n;a++)for(let b=1;b<=m;b++)D[a][b]=kk(t[a-1])===kk(h[b-1])?D[a-1][b-1]+1:Math.max(D[a-1][b],D[a][b-1]);
+const ok=Array(n).fill(0);let a=n,b=m;while(a&&b){if(kk(t[a-1])===kk(h[b-1])){ok[a-1]=1;a--;b--}else if(D[a-1][b]>=D[a][b-1])a--;else b--}return ok}
 function fb(e,i,o){const t=nm(L[i]),x=e.results[0][0],h=nm(x.transcript),ok=al(t,h),n=ok.reduce((a,b)=>a+b,0),cf=x.confidence||0,ac=n/Math.max(t.length,h.length,1)*100,sc=Math.round(cf?ac*.8+cf*20:ac);
 o.innerHTML=`<b style="font-size:22px" class="${sc>=75?'g':'r'}">${sc}%</b> ${sc>=90?'ยอดเยี่ยม':sc>=75?'ดีมาก':sc>=50?'พอใช้ ลองอีกครั้ง':'ฟังซ้ำแล้วพูดช้าๆ'}<br>`+t.map((w,k)=>`<button class="w ${ok[k]?'g':'r'}" data-w="${w}" onclick="say(this.dataset.w,.6)">${ok[k]?'✓':'✗'} ${w}</button>`).join(' ')+`<br>ระบบได้ยินว่า: ${h.join(' ')||'—'}${cf?` · ระบบมั่นใจ ${Math.round(cf*100)}%`:''}<br>แตะคำเพื่อฟังออกเสียงช้าๆ`}
 let RC=null;const AU=[];
