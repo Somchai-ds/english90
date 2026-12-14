@@ -111,11 +111,17 @@ const ON=['zero','one','two','three','four','five','six','seven','eight','nine',
 function nw(n){if(n<20)return ON[n];if(n<100)return TY[n/10|0]+(n%10?' '+ON[n%10]:'');if(n<1000)return ON[n/100|0]+' hundred'+(n%100?' '+nw(n%100):'');if(n<1e6)return nw(n/1000|0)+' thousand'+(n%1000?' '+nw(n%1000):'');return String(n)}
 const HP={too:'to',two:'to',for:'four',ate:'eight',won:'one',deer:'dear',write:'right',here:'hear',there:'their',by:'buy',bye:'buy',weak:'week',meat:'meet',knew:'new',our:'hour',son:'sun',see:'sea',no:'know',wait:'weight'},kk=w=>HP[w]||w;
 const nm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/(\d{1,2}):00/g," $1 o'clock ").replace(/\$\s?(\d[\d,]*)/g," $1 dollars ").replace(/(\d[\d,]*)\s?%/g," $1 percent ").replace(/\d[\d,]*/g,m=>" "+nw(+m.replace(/,/g,''))+" ").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+let AC=null,showH=false,H=[];try{H=JSON.parse(ld('ep_hist')||'[]')}catch(e){}
+function ting(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();const t=AC.currentTime;[[1319,0],[1760,.13]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.3,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.55);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.6)})}catch(e){}}
+function hs(o){H.push({d:day,t:Date.now(),...o});if(H.length>800)H=H.slice(-800);sv('ep_hist',JSON.stringify(H))}
+function hh(){const n=H.length;if(!n)return'<div class="c">ยังไม่มีคะแนน ลองกด 🎤 พูดตามในบทเรียนก่อน</div>';
+const av=Math.round(H.reduce((a,x)=>a+x.s,0)/n),ps=Math.round(H.filter(x=>x.s>=75).length/n*100),by={};H.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x.s)});const ds=Object.keys(by).map(Number).sort((a,b)=>b-a).slice(0,10);
+return`<div class="c"><div class="en">คะแนนของคุณ</div>ทดสอบแล้ว ${n} ครั้ง · เฉลี่ย ${av}% · ผ่านเกณฑ์ (75%+) ${ps}%</div><div class="c"><b>รายวัน (ล่าสุด)</b>${ds.map(d=>`<div>วันที่ ${d}: ${by[d].length} ครั้ง · เฉลี่ย ${Math.round(by[d].reduce((a,b)=>a+b,0)/by[d].length)}%</div>`).join('')}</div><div class="c"><b>20 ครั้งล่าสุด</b>${H.slice(-20).reverse().map(x=>{const t=new Date(x.t),p=n=>String(n).padStart(2,'0');return`<div class="o">${t.getDate()}/${t.getMonth()+1} ${p(t.getHours())}:${p(t.getMinutes())} · วัน ${x.d} · ${x.x} · <b class="${x.s>=75?'g':'r'}">${x.s}%</b></div>`}).join('')}</div>`}
 function al(t,h){const n=t.length,m=h.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
 for(let a=1;a<=n;a++)for(let b=1;b<=m;b++)D[a][b]=kk(t[a-1])===kk(h[b-1])?D[a-1][b-1]+1:Math.max(D[a-1][b],D[a][b-1]);
 const ok=Array(n).fill(0);let a=n,b=m;while(a&&b){if(kk(t[a-1])===kk(h[b-1])){ok[a-1]=1;a--;b--}else if(D[a-1][b]>=D[a][b-1])a--;else b--}return ok}
-function fb(e,i,o){const t=nm(L[i]),x=e.results[0][0],h=nm(x.transcript),ok=al(t,h),n=ok.reduce((a,b)=>a+b,0),cf=x.confidence||0,ac=n/Math.max(t.length,h.length,1)*100,sc=Math.round(cf?ac*.8+cf*20:ac);
-o.innerHTML=`<b style="font-size:22px" class="${sc>=75?'g':'r'}">${sc}%</b> ${sc>=90?'ยอดเยี่ยม':sc>=75?'ดีมาก':sc>=50?'พอใช้ ลองอีกครั้ง':'ฟังซ้ำแล้วพูดช้าๆ'}<br>`+t.map((w,k)=>`<button class="w ${ok[k]?'g':'r'}" data-w="${w}" onclick="say(this.dataset.w,.6)">${ok[k]?'✓':'✗'} ${w}</button>`).join(' ')+`<br>ระบบได้ยินว่า: ${h.join(' ')||'—'}${cf?` · ระบบมั่นใจ ${Math.round(cf*100)}%`:''}<br>แตะคำเพื่อฟังออกเสียงช้าๆ`}
+function fb(e,i,o){const t=nm(L[i]),x=e.results[0][0],h=nm(x.transcript),ok=al(t,h),n=ok.reduce((a,b)=>a+b,0),cf=x.confidence||0,ac=n/Math.max(t.length,h.length,1)*100,sc=Math.round(cf?ac*.8+cf*20:ac);const pv=H.filter(r=>r.x===L[i]),bs=Math.max(sc,...pv.map(r=>r.s));hs({p:step,x:L[i],s:sc});if(sc>=75)ting();
+o.innerHTML=`<b style="font-size:22px" class="${sc>=75?'g':'r'}">${sc}%</b> ${sc>=90?'ยอดเยี่ยม':sc>=75?'ดีมาก':sc>=50?'พอใช้ ลองอีกครั้ง':'ฟังซ้ำแล้วพูดช้าๆ'}<br>`+t.map((w,k)=>`<button class="w ${ok[k]?'g':'r'}" data-w="${w}" onclick="say(this.dataset.w,.6)">${ok[k]?'✓':'✗'} ${w}</button>`).join(' ')+`<br>ระบบได้ยินว่า: ${h.join(' ')||'—'}${cf?` · ระบบมั่นใจ ${Math.round(cf*100)}%`:''}<br>ครั้งที่ ${pv.length+1} · ดีที่สุด ${bs}%${sc>=75?' ✨ ผ่านเกณฑ์':''}<br>แตะคำเพื่อฟังออกเสียงช้าๆ`}
 let RC=null;const AU=[];
 async function rec(i){const o=$('p'+i),b=$('r'+i);if(RC){RC.stop();return}
 if(!navigator.mediaDevices||!window.MediaRecorder){o.textContent='เครื่องนี้ไม่รองรับการอัดเสียง';return}
@@ -224,24 +230,209 @@ const N=[
 'เล่าเรื่องตัวเอง~background|ภูมิหลัง,grew up|เติบโต,moved|ย้าย,career|เส้นทางอาชีพ~I grew up in a small town.|ฉันโตในเมืองเล็กๆ;I moved to Bangkok for work.|ฉันย้ายมากรุงเทพฯ เพื่อทำงาน;I love my career.|ฉันรักงานของฉัน~Tell me about yourself.|I am Dear. I work hard and love learning.',
 'ทบทวนเป้าหมาย~review|ทบทวน,remember|จำ,keep going|ไปต่อ,confidence|ความมั่นใจ~Let us review what we learned.|มาทบทวนที่เรียนกัน;I can remember many words.|ฉันจำคำศัพท์ได้มาก;I will keep going.|ฉันจะไปต่อ~Can you speak English now?|Yes, I can speak with confidence.',
 'วันสุดท้าย~fluent|คล่อง,native|เจ้าของภาษา,journey|การเดินทาง,congratulations|ยินดีด้วย~Congratulations, you did it!|ยินดีด้วย คุณทำได้แล้ว;This is only the beginning.|นี่เป็นแค่จุดเริ่มต้น;I can speak English with confidence.|ฉันพูดอังกฤษได้อย่างมั่นใจ~How was your journey?|It was amazing. I am so proud.'];
-function cu(){const s=N[day-1];if(!s)return U[ui()];const[t,w,x,d]=s.split('~');return{t,k:U[(day-1)%12].k,w:w.split(','),s:x.split(';'),d:[d]}}
-function nq(){const u=cu(),i=(qi+day)%cu().w.length,[e,t]=u.w[i].split('|');
-const o=[t,...u.w.filter((_,j)=>j!=i).map(x=>x.split('|')[1]).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);Q={e,t,o,a:null};say(e)}
-function ans(j){if(Q.a!==null)return;Q.a=Q.o[j];if(Q.a===Q.t)qs++;R()}
+const X=[
+'What’s up?|เป็นไงบ้าง (ทักแบบเพื่อน);Long time no see!|ไม่เจอกันนานเลย',
+'Call me Dear.|เรียกฉันว่าเดียร์ก็ได้;Pleasure to meet you.|ยินดีที่ได้เจอ',
+'Where do you come from?|คุณมาจากไหนเหรอ;I’m originally from Thailand.|จริงๆ ฉันมาจากไทย',
+'We’re a close family.|ครอบครัวเราสนิทกัน;I’m the youngest.|ฉันเป็นคนเล็กสุด',
+'Give me two minutes.|ขอสองนาที;Count me in.|นับรวมฉันด้วย',
+'Ten out of ten!|เต็มสิบ ยอดเยี่ยม;It’s a piece of cake.|ง่ายนิดเดียว',
+'I’m running late.|ฉันจะไปสายนะ;Right on time.|ตรงเวลาพอดี',
+'See you on Monday.|เจอกันวันจันทร์;Thank God it’s Friday!|ขอบคุณพระเจ้า วันศุกร์แล้ว',
+'It looks great on you.|ใส่แล้วสวยเลย;I’m green with envy.|ฉันอิจฉามาก',
+'I’m starving.|ฉันหิวจะแย่;It’s my favorite.|อันนี้โปรดเลย',
+'I’ll have the same.|ขอเหมือนกัน;Could I get that to go?|ขอห่อกลับได้ไหม',
+'Could I get a refill?|ขอเติมหน่อยได้ไหม;Just water is fine.|น้ำเปล่าก็พอ',
+'I’m just looking.|ขอดูเฉยๆ;I’ll take it.|ฉันเอาอันนี้',
+'That’s a steal!|ถูกมาก คุ้มสุดๆ;It’s out of my budget.|เกินงบฉัน',
+'It’s not my style.|ไม่ใช่สไตล์ฉัน;Do you have this in a medium?|มีไซส์ M ไหม',
+'Make yourself at home.|ทำตัวตามสบายนะ;Come on in.|เข้ามาเลย',
+'It’s pouring outside.|ฝนตกหนักข้างนอก;What a beautiful day!|วันนี้อากาศดีจัง',
+'I think I’m lost.|ฉันคิดว่าหลงทาง;You can’t miss it.|ไม่มีทางพลาดหรอก',
+'I missed my bus.|ฉันตกรถบัส;Hop on.|ขึ้นมาเลย',
+'Is breakfast included?|รวมอาหารเช้าไหม;Could I get a late check-out?|ขอเช็กเอาต์ช้าได้ไหม',
+'I’m into cooking.|ฉันชอบทำอาหาร;It helps me relax.|มันช่วยให้ฉันผ่อนคลาย',
+'I’m not a morning person.|ฉันไม่ใช่คนตื่นเช้า;I need my coffee.|ฉันต้องมีกาแฟก่อน',
+'I’m beat.|ฉันเพลียมาก;Let’s call it a day.|พอแค่นี้ก่อนวันนี้',
+'I’m over the moon.|ฉันดีใจสุดๆ;I’m feeling down.|ฉันรู้สึกหดหู่',
+'My bad.|ผิดเองแหละ;No worries.|ไม่เป็นไร',
+'Could you give me a hand?|ช่วยหน่อยได้ไหม;I’m not sure I follow.|ไม่แน่ใจว่าตามทัน',
+'I’ll text you.|เดี๋ยวฉันส่งข้อความหา;Sorry, the line is bad.|ขอโทษ สัญญาณไม่ดี',
+'I’m under the weather.|ฉันไม่ค่อยสบาย;I need to lie down.|ฉันต้องนอนพัก',
+'Stay calm.|ใจเย็นๆ;Everything is under control.|ทุกอย่างอยู่ในการควบคุม',
+'Practice makes perfect.|ฝึกบ่อยๆ จะเก่ง;Keep it up!|รักษาฟอร์มไว้นะ',
+'Let me show you around.|ฉันพาเดินดูรอบๆ นะ;Feel free to ask.|ถามได้เลยไม่ต้องเกรงใจ',
+'Let’s get started.|เริ่มกันเลย;Any thoughts?|มีความเห็นอะไรไหม',
+'I’ll get back to you.|เดี๋ยวฉันตอบกลับ;Just a quick reminder.|แค่เตือนสั้นๆ',
+'I’m on it.|ฉันจัดการอยู่;It’s almost done.|ใกล้เสร็จแล้ว',
+'Does that work for you?|เวลานั้นได้ไหม;Let’s lock it in.|งั้นตกลงตามนี้',
+'That makes sense.|ฟังขึ้นนะ;I’m on the same page.|เราเข้าใจตรงกัน',
+'That’s a good deal.|ราคานี้คุ้ม;Can you knock a little off?|ลดหน่อยได้ไหม',
+'I’m out of milk.|นมฉันหมด;Do you have a loyalty card?|มีบัตรสมาชิกไหม',
+'I’d like to make a deposit.|ฉันอยากฝากเงิน;It’ll take a few days.|ใช้เวลาไม่กี่วัน',
+'How soon can it arrive?|ถึงเร็วสุดเมื่อไร;I’d like it tracked.|ขอแบบติดตามพัสดุ',
+'I’ll have my usual.|เอาเหมือนเคย;Could you make it stronger?|ทำเข้มกว่านี้ได้ไหม',
+'It’s on me.|ฉันเลี้ยงเอง;Let’s split the bill.|หารบิลกันเถอะ',
+'I can’t eat gluten.|ฉันกินกลูเตนไม่ได้;Is there any milk in this?|มีนมในอาหารนี้ไหม',
+'Keep the change.|ไม่ต้องทอน;Drop me off here.|จอดให้ฉันลงตรงนี้',
+'I’m traveling for work.|ฉันเดินทางไปทำงาน;My flight got delayed.|เที่ยวบินของฉันล่าช้า',
+'It’s worth a visit.|คุ้มค่าที่จะไป;We had a blast.|เราสนุกมาก',
+'Is there a view?|มีวิวไหม;I’d like a quiet room.|ขอห้องเงียบๆ',
+'It stopped working.|มันหยุดทำงาน;When can someone come?|ใครมาได้เมื่อไร',
+'Do you need anything?|ต้องการอะไรไหม;Thanks for having us.|ขอบคุณที่เชิญเรา',
+'Cheers!|ชนแก้ว;Many happy returns!|ขอให้มีความสุขมากๆ ในวันเกิด',
+'I’m out of shape.|ฉันร่างกายไม่ฟิต;Let’s hit the gym.|ไปยิมกันเถอะ',
+'It’s a must-see.|ต้องไปดู;I can’t stop listening to it.|ฟังไม่หยุดเลย',
+'My phone died.|โทรศัพท์ฉันแบตหมด;Can you share the link?|ส่งลิงก์ให้หน่อยได้ไหม',
+'I’m cramming for the exam.|ฉันอ่านหนังสือเตรียมสอบ;I hope I pass.|หวังว่าจะสอบผ่าน',
+'I’m swamped.|ฉันงานล้นมือ;I’m working late tonight.|คืนนี้ฉันทำงานดึก',
+'I’m aiming high.|ฉันตั้งเป้าสูง;Dreams do come true.|ความฝันเป็นจริงได้',
+'It was ages ago.|นานมากแล้ว;I can’t believe it happened.|ไม่อยากเชื่อว่าเกิดขึ้น',
+'We’ll see.|ค่อยดูกัน;Fingers crossed!|ขอให้โชคดี',
+'How come?|ทำไมล่ะ;What do you mean?|หมายความว่าอย่างไร',
+'I’m getting there.|ฉันกำลังไปถึงจุดนั้น;It’s coming along nicely.|ไปได้สวยเลย',
+'Long story short.|สรุปสั้นๆ นะ;You won’t believe this.|คุณจะไม่เชื่อเรื่องนี้',
+'It was a first for me.|เป็นครั้งแรกของฉัน;I’ve been there before.|ฉันเคยไปมาแล้ว',
+'It’s a lot better.|ดีกว่ามาก;It’s not as good as I thought.|ไม่ดีเท่าที่คิด',
+'If you ask me.|ถ้าถามฉันนะ;To be honest.|พูดตามตรง',
+'I’m not so sure.|ฉันไม่ค่อยแน่ใจ;Let’s agree to disagree.|เห็นต่างกันได้นะ',
+'If I were you.|ถ้าเป็นฉันนะ;Why not give it a shot?|ทำไมไม่ลองดูล่ะ',
+'I’m a quick learner.|ฉันเรียนรู้ไว;I’m excited about this role.|ฉันตื่นเต้นกับตำแหน่งนี้',
+'I thrive under pressure.|ฉันทำงานได้ดีภายใต้แรงกดดัน;I’m a team player.|ฉันทำงานเป็นทีมได้ดี',
+'Let’s meet halfway.|ลองเจอกันครึ่งทาง;That’s my final offer.|นั่นคือข้อเสนอสุดท้าย',
+'Let me walk you through it.|ให้ฉันอธิบายทีละขั้นตอน;To sum up.|สรุปคือ',
+'I’m calling about the job.|ฉันโทรเรื่องงาน;Could you put me through?|ต่อสายให้ได้ไหม',
+'This isn’t what I ordered.|นี่ไม่ใช่ที่สั่ง;I’d appreciate your help.|ขอบคุณถ้าช่วยได้',
+'Did you hear the news?|ได้ยินข่าวไหม;That’s big news.|ข่าวใหญ่เลย',
+'Every little bit helps.|ทำนิดๆ ก็ช่วยได้;We should cut down on waste.|เราควรลดขยะ',
+'I’m trying to cut back on sugar.|ฉันพยายามลดน้ำตาล;I feel much better.|ฉันรู้สึกดีขึ้นมาก',
+'It’s a local tradition.|เป็นประเพณีท้องถิ่น;You should try it.|คุณควรลองดู',
+'It looks like a ball.|มันดูเหมือนลูกบอล;I’m not sure what it’s called.|ไม่แน่ใจว่าเรียกว่าอะไร',
+'It’s pretty simple.|ค่อนข้างง่าย;Just follow the steps.|ทำตามขั้นตอนไปเลย',
+'I’ve lost my phone.|ฉันทำโทรศัพท์หาย;Can I use your phone?|ขอยืมโทรศัพท์หน่อยได้ไหม',
+'How’s it going?|เป็นไงบ้าง;Same old, same old.|ก็เหมือนเดิม',
+'No kidding!|จริงดิ;That’s awesome.|เจ๋งมาก',
+'Maybe another time.|ไว้คราวหน้านะ;I’d love to, but I can’t.|อยากไปนะ แต่ไปไม่ได้',
+'I can’t wait!|รอไม่ไหวแล้ว;It’s a huge relief.|โล่งใจสุดๆ',
+'Things have changed.|อะไรๆ เปลี่ยนไปแล้ว;I’m turning over a new leaf.|ฉันเริ่มต้นใหม่',
+'I’m going for it.|ฉันจะลุยเลย;Never give up.|อย่ายอมแพ้',
+'That’s a fair point.|ประเด็นนั้นยุติธรรม;I see it differently.|ฉันมองต่างออกไป',
+'You’re too kind.|คุณใจดีเกินไป;I owe you one.|ฉันติดค้างคุณนะ',
+'I come from a small family.|ฉันมาจากครอบครัวเล็กๆ;I’ve always loved languages.|ฉันรักภาษามาตลอด',
+'I’ve come a long way.|ฉันมาไกลมากแล้ว;Look how far I’ve come.|ดูสิฉันก้าวมาไกลแค่ไหน',
+'You nailed it!|ทำได้ยอดเยี่ยม;The sky’s the limit.|ไม่มีขีดจำกัด'];
+const W2=['welcome|ยินดีต้อนรับ,bye|บาย','age|อายุ,nickname|ชื่อเล่น','city|เมือง,nationality|สัญชาติ','brother|พี่ชายหรือน้องชาย,parents|พ่อแม่','five|ห้า,zero|ศูนย์','nine|เก้า,hundred|ร้อย','late|สาย,early|เร็ว','Sunday|วันอาทิตย์,week|สัปดาห์','black|สีดำ,yellow|สีเหลือง','egg|ไข่,noodles|ก๋วยเตี๋ยว','waiter|พนักงานเสิร์ฟ,dessert|ของหวาน','coffee|กาแฟ,milk|นม','sale|ลดราคา,cashier|แคชเชียร์','cost|ราคา,pay|จ่าย','jacket|แจ็คเก็ต,small|เล็ก','bedroom|ห้องนอน,window|หน้าต่าง','sunny|แดดจัด,windy|ลมแรง','corner|หัวมุม,crossing|ทางข้าม','platform|ชานชาลา,stop|ป้ายจอด','room|ห้องพัก,lobby|ล็อบบี้','reading|การอ่าน,travel|ท่องเที่ยว','brush|แปรง,breakfast|อาหารเช้า','relax|ผ่อนคลาย,watch|ดู','scared|กลัว,bored|เบื่อ','forgive|ให้อภัย,mistake|ข้อผิดพลาด','ask|ถาม,repeat|พูดซ้ำ','text|ข้อความ,signal|สัญญาณ','headache|ปวดหัว,fever|ไข้','danger|อันตราย,ambulance|รถพยาบาล','learn|เรียนรู้,goal|เป้าหมาย','new|ใหม่,training|การฝึกอบรม','report|รายงาน,present|นำเสนอ','inbox|กล่องจดหมาย,forward|ส่งต่อ','urgent|ด่วน,extend|ขยายเวลา','reschedule|เลื่อนนัด,cancel|ยกเลิก','option|ทางเลือก,concern|ความกังวล','tomato|มะเขือเทศ,bargain|ต่อรอง','shelf|ชั้นวาง,checkout|จุดชำระเงิน','deposit|ฝากเงิน,withdraw|ถอนเงิน','delivery|การจัดส่ง,envelope|ซองจดหมาย','espresso|เอสเพรสโซ,iced|เย็น','dish|จานอาหาร,flavor|รสชาติ','shrimp|กุ้ง,ingredient|ส่วนผสม','fare|ค่าโดยสาร,seatbelt|เข็มขัดนิรภัย','boarding|ขึ้นเครื่อง,customs|ศุลกากร','guide|ไกด์,entrance|ทางเข้า','pool|สระว่ายน้ำ,elevator|ลิฟต์','repair|ซ่อมแซม,leak|รั่ว','kind|ใจดี,visit|เยี่ยม','candle|เทียน,cake|เค้ก','gym|ยิม,coach|โค้ช','concert|คอนเสิร์ต,series|ซีรีส์','screen|หน้าจอ,battery|แบตเตอรี่','lesson|บทเรียน,grade|เกรด','employee|พนักงาน,promotion|การเลื่อนตำแหน่ง','wish|ความปรารถนา,succeed|ประสบความสำเร็จ','remember|จำได้,past|อดีต','maybe|บางที,later|ทีหลัง','what|อะไร,where|ที่ไหน','skill|ทักษะ,fluent|คล่อง','suddenly|ทันใดนั้น,meanwhile|ในขณะเดียวกัน','adventure|การผจญภัย,memory|ความทรงจำ','smaller|เล็กกว่า,worse|แย่กว่า','view|มุมมอง,consider|พิจารณา','compromise|การประนีประนอม,concern|ความกังวล','recommend|แนะนำ,suggestion|ข้อเสนอแนะ','degree|วุฒิการศึกษา,experience|ประสบการณ์','leader|ผู้นำ,challenge|ความท้าทาย','negotiate|เจรจา,agreement|ข้อตกลง','audience|ผู้ฟัง,chart|แผนภูมิ','operator|พนักงานรับสาย,voicemail|ฝากข้อความเสียง','damaged|เสียหาย,compensation|ค่าชดเชย','headline|พาดหัวข่าว,media|สื่อ','pollution|มลพิษ,energy|พลังงาน','exercise|ออกกำลังกาย,vitamin|วิตามิน','custom|ธรรมเนียม,ceremony|พิธี','smooth|เรียบ,sharp|แหลมคม','process|กระบวนการ,instructions|คำแนะนำ','wallet|กระเป๋าสตางค์,safe|ปลอดภัย','nice|ดี,chat|พูดคุย','absolutely|แน่นอนที่สุด,seriously|จริงจัง','refuse|ปฏิเสธ,polite|สุภาพ','anxious|วิตกกังวล,calm|สงบ','habit|นิสัย,improvement|การพัฒนา','motivation|แรงจูงใจ,discipline|วินัย','claim|ข้ออ้าง,argument|ข้อโต้แย้ง','thankful|ขอบคุณ,generous|ใจกว้าง','hometown|บ้านเกิด,childhood|วัยเด็ก','progress|ความก้าวหน้า,achievement|ความสำเร็จ','future|อนาคต,celebrate|ฉลอง'];
+const D2=[
+'Hey, how’s it going?|Pretty good, thanks. You?;Good morning! Sleep well?|Yes, thanks. And you?;Nice to see you again.|Nice to see you too!;Take care, bye!|You too, see you soon.',
+'Hi, I’m Anna.|Hi Anna, I am Dear.;How old are you?|I am thirty years old.;What do you do?|I work in an office.;Do you have a nickname?|Yes, my friends call me Dear.',
+'Are you from here?|No, I am from Thailand.;Which city are you from?|I am from Bangkok.;How long have you lived here?|About three years.;Is this your first time here?|Yes, it is my first time.',
+'Do you have kids?|Yes, I have one son.;Is your mother still working?|No, she is retired.;Who do you live with?|I live with my parents.;Are you close to your family?|Yes, very close.',
+'How many are you?|There are three of us.;Can I have five of these?|Sure, here you go.;Is it zero or one?|It is zero.;What is your room number?|It is room two.',
+'How old is your daughter?|She is nine.;How many seats do you need?|Seven, please.;How much is the total?|It is a hundred dollars.;Is it eight or ten?|It is ten.',
+'What time does it start?|It starts at half past six.;Are we too early?|No, you are right on time.;Why are you late?|The traffic was terrible.;How long will you be?|About fifteen minutes.',
+'What are you doing on Sunday?|Nothing special. Why?;Is the shop open on Monday?|Yes, from nine to five.;Are you free this weekend?|Yes, let us meet.;When is your day off?|It is Wednesday.',
+'What is your favorite color?|I love blue.;Do you have this in black?|Yes, we do.;Is it yellow or orange?|It is yellow.;Which one looks better?|The green one looks better.',
+'Do you like spicy food?|Yes, I love it.;What did you have for lunch?|Chicken and rice.;Can you cook?|A little. I make soup.;Is the egg fresh?|Yes, from this morning.',
+'Table for how many?|Two, please.;Are you ready to order?|Not yet, one more minute.;Would you like dessert?|No thanks, just the bill.;How is everything?|Everything is delicious.',
+'Coffee or tea?|Coffee, please.;With milk?|No, black is fine.;Hot or iced?|Iced, please.;Anything else?|No, that is all.',
+'Is this on sale?|Yes, thirty percent off.;Where do I pay?|At the cashier over there.;Can I return this?|Yes, within seven days.;Do you take cards?|Yes, all major cards.',
+'How much does it cost?|It costs fifty dollars.;Is that your best price?|I can do forty-five.;Can I pay in cash?|Of course.;Is tax included?|Yes, everything is included.',
+'What size are you?|I am a medium.;Can I try a smaller one?|Sure, I will get it.;Where is the fitting room?|It is at the back.;Do you like this jacket?|Yes, it looks great.',
+'Nice place! How many bedrooms?|Two bedrooms and one bathroom.;Can you open the window?|Sure, it is hot in here.;Where do you keep the keys?|On the table by the door.;Do you live alone?|No, with my sister.',
+'Is it going to rain?|Maybe in the afternoon.;Is it always this windy?|Only in winter.;What is the temperature?|About thirty degrees.;Do I need an umbrella?|Yes, just in case.',
+'How do I get to the station?|Walk two blocks, then turn left.;Is it far?|No, five minutes on foot.;Is there a crossing nearby?|Yes, at the corner.;Can I walk there?|Yes, it is very close.',
+'Does this bus go downtown?|Yes, get on here.;Which platform for Chiang Mai?|Platform four.;Where is the next stop?|Just ahead on the right.;How often do trains run?|Every ten minutes.',
+'Which floor is my room?|It is on the fifth floor.;Where is the lobby?|Right behind you.;Is there a pool here?|Yes, on the roof.;Can I extend my stay?|Of course, how many nights?',
+'What are your hobbies?|I love reading and travel.;Do you play any music?|Yes, I play guitar.;How often do you practice?|Almost every day.;Would you like to join us?|Sure, sounds fun.',
+'Did you sleep well?|Yes, I woke up early.;Do you eat breakfast?|Always. Eggs and toast.;What is your morning routine?|Shower, coffee, then work.;Are you ready to go?|Give me five minutes.',
+'How was your day?|Long but good.;Are you tired?|Very. I need to rest.;What is for dinner?|Noodle soup tonight.;What do you do to relax?|I watch a movie.',
+'Why are you smiling?|I got good news!;Are you okay?|Not really. I am worried.;Are you scared of dogs?|A little bit.;Are you bored?|A bit. Let us do something.',
+'Sorry, my mistake.|No problem at all.;Thanks so much!|You are welcome.;Excuse me, is this seat taken?|No, go ahead.;Please forgive me.|It is okay, do not worry.',
+'Could you repeat that?|Sure. I said turn left.;Can I ask you something?|Of course, go ahead.;I do not get it.|Let me explain again.;Can you speak a bit slower?|Yes, no problem.',
+'Can you text me the address?|Sure, sending it now.;I have no signal.|Try going outside.;Can I call you back?|Yes, I will be here.;Is this the right number?|Sorry, wrong number.',
+'What seems to be the problem?|I have a headache.;Do you have a fever?|Yes, since last night.;How long have you felt this way?|About two days.;Should I take medicine?|Yes, and rest well.',
+'Are you hurt?|No, I am fine.;Call an ambulance!|I am calling now.;Is it dangerous?|Yes, stay back.;Where is the nearest hospital?|Two kilometers from here.',
+'How long have you studied English?|About one month.;Is it getting easier?|Yes, every day.;What is your goal?|To speak fluently.;Do you practice daily?|Yes, fifteen minutes a day.',
+'Are you new here?|Yes, today is my first day.;Who is your manager?|Her name is Anna.;Can I help you?|Yes, where is the training room?;How do you like it so far?|Everyone is very friendly.',
+'Who is presenting today?|I am, in ten minutes.;Do we have an agenda?|Yes, I will send it.;Can we move this meeting?|Sure, how about two o’clock?;Are we all on the same page?|Yes, let us go.',
+'Did you read my email?|Yes, I will reply soon.;Can you forward it to me?|Sure, one moment.;Is it urgent?|Not really, by Friday.;Did you get the attachment?|Yes, thank you.',
+'Is the report ready?|Almost, one more hour.;Can you extend the deadline?|Let me ask my boss.;Is it urgent?|Yes, it is due today.;How is the project going?|On track, so far.',
+'Can we reschedule?|Sure, what day works?;I have to cancel, sorry.|No worries, let us rebook.;Is Thursday okay?|Perfect, see you then.;What time suits you?|Anytime after lunch.',
+'What is your opinion?|I think we should wait.;Do you have another option?|Yes, we can try plan B.;Does that sound good?|Yes, let us do it.;Any concerns?|Just the budget.',
+'How much are the tomatoes?|Thirty baht a kilo.;Can you give me a better price?|Okay, twenty-five.;Are these fresh?|Yes, picked today.;Anything else?|No, that is all.',
+'Where is the checkout?|Straight ahead.;Is there a shelf for snacks?|In aisle five.;Do you need a bag?|Yes, one please.;Do you have a member card?|No, I do not.',
+'I would like to deposit money.|Please fill in this form.;Can I withdraw cash here?|Yes, from the ATM outside.;What is the exchange rate?|It is thirty-five baht.;Can I check my balance?|Yes, here is your receipt.',
+'Is this the right envelope?|Yes, that one is fine.;Can I track my parcel?|Yes, here is the number.;How much is delivery?|It is eighty baht.;When will it arrive?|In three days.',
+'What would you like?|An iced latte, please.;Do you want a cup or a mug?|A mug, thanks.;Anything to eat?|A croissant, please.;Is the espresso strong?|Yes, quite strong.',
+'How is the dish?|It is full of flavor.;Would you like more?|No, I am full.;Is this your favorite restaurant?|Yes, I come every week.;Shall we share a dessert?|Good idea!',
+'Does it contain shrimp?|No, it does not.;What are the ingredients?|Rice, egg and vegetables.;Is it safe for me?|Let me check with the chef.;Can you make it without peanuts?|Yes, no problem.',
+'How much is the fare?|About two hundred baht.;Can you put on your seatbelt?|Sure, thanks.;Are we almost there?|Yes, five more minutes.;Can you wait here?|Yes, take your time.',
+'Where is the boarding gate?|Gate twelve, on the left.;Do I need to declare anything?|No, nothing to declare.;Is this your first trip?|No, I travel often.;Can I check this bag?|Yes, put it on the scale.'];
+D2.push(
+'Is there a guide?|Yes, tours start at ten.;Can I buy tickets here?|Yes, at the counter.;How long is the tour?|About two hours.;Is it worth seeing?|Definitely, you will love it.',
+'Where is the elevator?|Past the lobby.;What time is the pool open?|From six to ten.;Can I get a room with a view?|Let me check.;Is breakfast served in the room?|Yes, if you order.',
+'There is a leak in the bathroom.|I will send someone now.;Can you repair it today?|Yes, within two hours.;How much will it cost?|About five hundred baht.;Is it fixed now?|Yes, all done.',
+'Hi, I am your new neighbor.|Welcome! Nice to meet you.;Would you like to visit sometime?|Sure, that would be great.;Are we too loud?|No, not at all.;Can I borrow some sugar?|Of course, come in.',
+'Who made the cake?|My mom made it.;Shall we light the candles?|Yes, make a wish!;Did you like your gift?|I love it, thank you.;What time does the party start?|At seven tonight.',
+'Do you go to the gym?|Three times a week.;Who is your coach?|A friend from work.;Are you on a team?|Yes, a football team.;Did you win?|Yes, three to one!',
+'Have you seen the new series?|Not yet. Is it good?;Are you going to the concert?|Yes, I bought tickets.;What kind of music do you like?|Mostly pop.;Who is your favorite actor?|I like this one.',
+'My battery is low.|Use my charger.;Why is the screen black?|Maybe it needs charging.;Can you share your wifi?|Sure, here is the password.;Did you update the app?|Yes, this morning.',
+'How are your grades?|Pretty good this term.;Did you finish the lesson?|Yes, it was easy.;Do you have any homework?|A little. Math and English.;When is your exam?|Next Monday.',
+'How is your new job?|I like it a lot.;Are you getting a promotion?|I hope so.;How many employees are there?|About two hundred.;Do you work overtime?|Sometimes, on busy days.',
+'What do you wish for?|To travel the world.;Do you think you will succeed?|Yes, if I work hard.;What is your plan?|To save money first.;Do you believe in dreams?|Yes, they give me hope.',
+'Do you remember me?|Yes, we met last year.;What happened?|I fell and hurt my leg.;When did you move here?|Two years ago.;Where were you yesterday?|I was at home.',
+'What are you doing next week?|I will visit my family.;Will you be back soon?|Yes, in a few days.;Are you going to apply?|Maybe later this month.;Do you think it will work?|We will see.',
+'What is your name?|I am Dear.;Where do you live?|In Bangkok.;Who is your teacher?|Mr. Smith.;Which do you prefer?|The second one.',
+'Is it hard now?|Not as hard as before.;Are you fluent yet?|Not yet, but I am close.;What new skill did you learn?|I learned to give directions.;Are you proud of yourself?|Yes, very.',
+'What happened next?|Suddenly the lights went out.;Where were you then?|I was at the market.;Meanwhile, what did he do?|He called the police.;How did it end?|Everyone was safe.',
+'What was your best trip?|A week in Japan.;Was it an adventure?|Yes, full of surprises.;Do you remember the name?|I can’t recall it.;Would you go again?|Absolutely.',
+'Which phone is better?|The newer one is faster.;Is this cheaper than that one?|Yes, by a lot.;Is it smaller?|Yes, but not by much.;What is the biggest difference?|The camera.',
+'What is your view on this?|I think it is risky.;Why do you think so?|Because it costs too much.;Should we consider other plans?|Yes, let us look.;Do you believe it will work?|Not really.',
+'I have a concern.|Go ahead, I am listening.;Can we find a compromise?|Maybe split the cost.;I do not agree with that.|Why not?;Let us think about it.|Good idea.',
+'What do you suggest?|Try the soup.;Do you recommend this hotel?|Yes, it is great.;Should I take the job?|I think you should.;Any advice for me?|Be patient.',
+'Tell me about your degree.|I studied business.;What experience do you have?|Five years in sales.;Why did you apply?|I want to grow here.;When can you start?|Next month.',
+'Who is the team leader?|Anna leads the team.;What is the biggest challenge?|Meeting tight deadlines.;How do you handle stress?|I take a short walk.;Do you enjoy teamwork?|Yes, very much.',
+'Can we negotiate the price?|Let us see what we can do.;Do we have an agreement?|Yes, let us sign.;What are the terms?|Payment within thirty days.;Is the offer open?|Until Friday.',
+'Can everyone see the chart?|Yes, it is clear.;Who is the audience today?|Our new clients.;What is your main point?|Sales are growing.;Any feedback?|It was a great talk.',
+'Please hold for the operator.|Thank you.;Can I leave a voicemail?|Yes, after the beep.;Is Mr. Lee in?|He is in a meeting.;Can he call me back?|Yes, I will pass it on.',
+'My order is damaged.|I am so sorry.;Can I get compensation?|We can offer a refund.;Can you replace it?|Yes, within three days.;Who can I talk to?|I will get my manager.',
+'Did you see the headline?|No, what does it say?;Is it true?|The media says so.;Do you trust the news?|Not always.;What is your take?|I think it is important.',
+'Is the air polluted here?|Sometimes in the city.;How can we save energy?|Turn off the lights.;Do you recycle?|Yes, every week.;Do you use plastic bags?|No, I bring my own.',
+'Do you exercise?|Every morning.;Do you take vitamins?|Sometimes.;How is your diet?|Pretty healthy.;Do you sleep enough?|Seven hours a night.',
+'Is this a Thai custom?|Yes, it is very old.;What happens at the ceremony?|People pray and give food.;When is the festival?|In April.;Can I join?|Of course, everyone is welcome.',
+'What does it look like?|It is round and smooth.;Is it sharp?|No, it is safe.;What is it for?|For cutting fruit.;What is it made of?|Metal and plastic.',
+'How does this work?|First, press start.;What is the next step?|Wait for the light.;Where are the instructions?|On the back of the box.;Is the process easy?|Very easy.',
+'Where is my wallet?|Check your bag.;Is it safe here?|Yes, but be careful.;Can I report it here?|Yes, to the front desk.;Did you find it?|Yes, thank goodness!',
+'Nice weather, isn’t it?|Yes, perfect for a walk.;Want to chat for a bit?|Sure, I have time.;How is your family?|They are all fine.;Do you come here often?|Every Sunday.',
+'Seriously?|Yes, absolutely.;Do you agree?|Totally.;Is that right?|Exactly.;I passed the exam!|That is wonderful news!',
+'Can you help me move?|Sorry, I am busy that day.;Would you like to join us?|I would love to, but I can’t.;Could you lend me some money?|I am afraid not.;Is it okay if I leave early?|Yes, no problem.',
+'Are you anxious?|A little, about the test.;Try to stay calm.|Thanks, I will.;Are you worried about tomorrow?|No, I feel ready.;How do you feel now?|Much better.',
+'Have you changed your habits?|Yes, I sleep earlier now.;Do you see any improvement?|Yes, a big one.;What did you use to do?|I used to stay up late.;What is different now?|I am calmer.',
+'What motivates you?|My family.;How do you stay disciplined?|I make a daily plan.;What is your next goal?|To get a promotion.;Do you ever give up?|Never.',
+'What is your argument?|The plan is too expensive.;Do you have any proof?|Yes, I have the numbers.;Can you see my side?|Yes, I understand.;Do you still disagree?|A little.',
+'Thank you so much!|It was my pleasure.;You have been so generous.|It was nothing.;I really appreciate it.|Anytime.;How can I thank you?|Just keep learning.',
+'Where is your hometown?|A small town in the north.;What was your childhood like?|Simple and happy.;Why did you move to the city?|For work.;Do you miss it?|Every day.',
+'How is your progress?|Better than I expected.;What is your biggest achievement?|Giving a short speech.;Will you keep studying?|Of course.;What helped you most?|Practicing every day.',
+'How do you feel today?|Proud and happy.;What will you do next?|Keep practicing.;Do you want to celebrate?|Yes, let us have dinner.;What is your plan for the future?|To speak English every day.');
+function qp(){const u=cu();return u.w.map(x=>[x,0]).concat(u.s.slice(-2).map(x=>[x,1]))}
+function cu(){const s=N[day-1];if(!s)return U[ui()];const[t,w,x,d]=s.split('~'),e=(X[day-1]||'').split(';').filter(Boolean),a=x.split(';');return{t,k:U[(day-1)%12].k,w:w.split(',').concat((W2[day-1]||'').split(',').filter(Boolean)),s:a.concat(e),ns:a.length,d:[d].concat((D2[day-1]||'').split(';').filter(Boolean))}}
+function nq(){const u=cu(),P=qp(),[x,kd]=P[qi],[e,t]=x.split('|');
+const o=[t,...(kd?u.s:u.w).filter(y=>y!==x).map(y=>y.split('|')[1]).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);Q={e,t,o,a:null,k:kd};say(e)}
+function ans(j){if(Q.a!==null)return;Q.a=Q.o[j];if(Q.a===Q.t){qs++;ting()}if(qi==qp().length-1)hs({p:3,x:'ควิซ',s:Math.round(qs/qp().length*100)});R()}
 function fin(){if(!done.includes(day))done.push(day);sv('ep_done',JSON.stringify(done));R()}
 const ui=()=>Math.min(11,Math.floor((day-1)/7.5));
-function go(d){day=Math.min(90,Math.max(1,d));step=0;qi=0;qs=0;Q=null;gridOpen=false;R();window.scrollTo(0,0)}
+function go(d){day=Math.min(90,Math.max(1,d));step=0;qi=0;qs=0;Q=null;gridOpen=false;showH=false;R();window.scrollTo(0,0)}
 function R(){const u=cu(),ro=(day-1)-Math.ceil(ui()*7.5),hard=!N[day-1]&&ro>=3;L=[];let b='';
 const bt=(i,sl)=>`<button onclick="say(L[${i}])">🔊 ฟัง</button>${sl?`<button onclick="say(L[${i}],.6)">🐢 ช้า</button>`:''}<button class="m" onclick="mic(${i})">🎤 พูดตาม</button><button id="r${i}" onclick="rec(${i})">⏺ อัดเสียง</button><span class="o" id="p${i}" style="flex-basis:100%"></span><span class="o" id="o${i}" style="flex-basis:100%"></span>`;
 if(step==0)b=u.w.map((x,i)=>{const[e,t]=x.split('|');L.push(e);return`<div class="c"><div class="en">${e}</div><div class="mu">${t}</div><div class="b">${bt(i,1)}</div></div>`}).join('');
-if(step==1)b=(hard?'<p class="mu">ท้าทาย: ประโยคถูกซ่อนไว้ ฟังแล้วพูดตามก่อน แตะข้อความเพื่อเฉลย</p>':'')+u.s.map((x,i)=>{const[e,t]=x.split('|');L.push(e);return`<div class="c"><div class="en ${hard?'bl':''}" onclick="this.classList.remove('bl')">${e}</div><div class="mu">${t}</div><div class="b">${bt(i,1)}</div></div>`}).join('');
+if(step==1)b=(hard?'<p class="mu">ท้าทาย: ประโยคถูกซ่อนไว้ ฟังแล้วพูดตามก่อน แตะข้อความเพื่อเฉลย</p>':'')+u.s.map((x,i)=>{const[e,t]=x.split('|');L.push(e);return`<div class="c">${u.ns&&i>=u.ns?'<div class="mu">🗣 ประโยคที่เจ้าของภาษาใช้จริง</div>':''}<div class="en ${hard?'bl':''}" onclick="this.classList.remove('bl')">${e}</div><div class="mu">${t}</div><div class="b">${bt(i,1)}</div></div>`}).join('');
 if(step==2)b='<p class="mu">ฟังคู่สนทนา แล้วพูดตอบตามบทบาทของคุณ</p>'+u.d.map((x,i)=>{const[p,r]=x.split('|');L[2*i]=p;L[2*i+1]=r;return`<div class="c"><div class="mu">คู่สนทนา</div><div class="en">${p}</div><div class="b"><button onclick="say(L[${2*i}])">🔊 ฟัง</button></div><div class="mu" style="margin-top:10px">คุณตอบ</div><div class="en">${r}</div><div class="b">${bt(2*i+1,1)}</div></div>`}).join('');
-if(step==3){if(qi<4){if(!Q)nq();b=`<div class="c"><div class="mu">คำนี้แปลว่าอะไร</div><div class="en">${Q.e} <button class="tab" style="flex:none" onclick="say(Q.e)">🔊</button></div>${Q.o.map((x,j)=>`<button class="op" onclick="ans(${j})" ${Q.a!==null?'disabled':''} style="${Q.a!==null&&x===Q.t?'border-color:var(--ok)':Q.a===x?'border-color:var(--bad)':''}">${x}</button>`).join('')}${Q.a!==null?`<button class="go" onclick="qi++;Q=null;R()">ข้อต่อไป</button>`:''}</div>`}
-else b=`<div class="c"><div class="en">ได้ ${qs}/4 ข้อ</div><p>${done.includes(day)?'บันทึกวันนี้แล้ว เก่งมาก พรุ่งนี้เจอกัน':'ครบ 4 ขั้นแล้ว กดบันทึกวันนี้ได้เลย'}</p><button class="go" onclick="fin()">${done.includes(day)?'บันทึกแล้ว':'บันทึกวันนี้ว่าเรียนแล้ว'}</button><button class="go" style="background:var(--hi);color:#14213d" onclick="qi=0;qs=0;Q=null;R()">ทำควิซอีกรอบ</button></div>`}
-$('app').innerHTML=`<h1>English 90 วัน พูดได้</h1><div class="b" style="margin:4px 0"><button class="tab" style="flex:none" onclick="go(day-1)">◀</button><button class="tab" style="flex:1" onclick="gridOpen=!gridOpen;R()">วันที่ ${day}/90 ▾</button><button class="tab" style="flex:none" onclick="go(day+1)">▶</button></div><div class="mu">${P[Math.floor(ui()/4)]} · เรียนแล้ว ${done.length} วัน</div>${gridOpen?`<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0">${Array.from({length:90},(_,k)=>`<button class="tab" style="padding:6px 0;${k+1==day?'background:var(--ac);color:#fff;':done.includes(k+1)?'border-color:var(--ok);color:var(--ok);':''}" onclick="go(${k+1})">${k+1}</button>`).join('')}</div>`:''}<div class="bar"><i style="width:${done.length/.9}%"></i></div>
-<h2 style="font-size:18px;margin:8px 0 0">${N[day-1]?'วันที่ '+day:'บทที่ '+(ui()+1)}: ${u.t}</h2><div class="mu">${N[day-1]?'เนื้อหาใหม่ทั้งหมดวันนี้':'รอบทบทวนที่ '+(ro+1)} · ใช้เวลาประมาณ 15 นาที</div>
-<div class="tabs">${['1 คำศัพท์','2 ประโยค','3 สนทนา','4 ควิซ'].map((x,i)=>`<button class="tab ${i==step?'on':''}" onclick="step=${i};R()">${x}</button>`).join('')}</div>
-<div class="tip"><b>เคล็ดลับสำเนียง</b> ${u.k}</div>${b}
+if(step==3){if(qi<qp().length){if(!Q)nq();b=`<div class="c"><div class="mu">${Q.k?'ประโยคนี้':'คำนี้'}แปลว่าอะไร</div><div class="en">${Q.e} <button class="tab" style="flex:none" onclick="say(Q.e)">🔊</button></div>${Q.o.map((x,j)=>`<button class="op" onclick="ans(${j})" ${Q.a!==null?'disabled':''} style="${Q.a!==null&&x===Q.t?'border-color:var(--ok)':Q.a===x?'border-color:var(--bad)':''}">${x}</button>`).join('')}${Q.a!==null?`<button class="go" onclick="qi++;Q=null;R()">ข้อต่อไป</button>`:''}</div>`}
+else b=`<div class="c"><div class="en">ได้ ${qs}/${qp().length} ข้อ</div><p>${done.includes(day)?'บันทึกวันนี้แล้ว เก่งมาก พรุ่งนี้เจอกัน':'ครบ 4 ขั้นแล้ว กดบันทึกวันนี้ได้เลย'}</p><button class="go" onclick="fin()">${done.includes(day)?'บันทึกแล้ว':'บันทึกวันนี้ว่าเรียนแล้ว'}</button><button class="go" style="background:var(--hi);color:#14213d" onclick="qi=0;qs=0;Q=null;R()">ทำควิซอีกรอบ</button></div>`}
+$('app').innerHTML=`<h1>English 90 วัน พูดได้</h1><div class="b" style="margin:4px 0"><button class="tab" style="flex:none" onclick="go(day-1)">◀</button><button class="tab" style="flex:1" onclick="gridOpen=!gridOpen;R()">วันที่ ${day}/90 ▾</button><button class="tab" style="flex:none" onclick="go(day+1)">▶</button><button class="tab" style="flex:none" onclick="showH=!showH;R()">📊</button></div><div class="mu">${P[Math.floor(ui()/4)]} · เรียนแล้ว ${done.length} วัน</div>${gridOpen?`<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0">${Array.from({length:90},(_,k)=>`<button class="tab" style="padding:6px 0;${k+1==day?'background:var(--ac);color:#fff;':done.includes(k+1)?'border-color:var(--ok);color:var(--ok);':''}" onclick="go(${k+1})">${k+1}</button>`).join('')}</div>`:''}<div class="bar"><i style="width:${done.length/.9}%"></i></div>
+<h2 style="font-size:18px;margin:8px 0 0">${N[day-1]?'วันที่ '+day:'บทที่ '+(ui()+1)}: ${u.t}</h2><div class="mu">${N[day-1]?'เนื้อหาใหม่ทั้งหมดวันนี้':'รอบทบทวนที่ '+(ro+1)} · ใช้เวลาประมาณ 20 นาที</div>
+<div class="tabs">${['1 คำศัพท์','2 ประโยค','3 สนทนา','4 ควิซ'].map((x,i)=>`<button class="tab ${i==step?'on':''}" onclick="step=${i};showH=false;R()">${x}</button>`).join('')}</div>
+${showH?'':`<div class="tip"><b>เคล็ดลับสำเนียง</b> ${u.k}</div>`}${showH?hh():b}
 <p class="mu">ข้ามไปวันที่ <input id="dj" type="number" min="1" max="90" value="${day}"> <button class="tab" style="flex:none" onclick="day=Math.min(90,Math.max(1,+$('dj').value||1));step=0;qi=0;qs=0;Q=null;R()">ไป</button></p>`}
 R();
 </script>
